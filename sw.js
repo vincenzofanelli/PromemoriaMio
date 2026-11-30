@@ -2,7 +2,7 @@
 // Notifiche schedulate con TimestampTrigger (Chrome Android) + fallback setTimeout
 // 100% locale, nessun server
 
-const CACHE_NAME = 'promemoriamio-v114';
+const CACHE_NAME = 'promemoriamio-v116';
 const ASSETS = ['./index.html', './manifest.json'];
 
 // TimestampTrigger rimosso: mostrava tutte le notifiche nel drawer subito.

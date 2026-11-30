@@ -7196,20 +7196,35 @@ function segnaFatto(id) {
       extra.valore_precedente = valoreAttuale;
       delete extra.valore_attuale;
       ev.extra = extra;
-      // Avanza la data alla prossima occorrenza senza archiviare
+      // Archivia l'occorrenza corrente
+      ev.stato = 'fatto';
+      ev.fattaIl = Date.now();
+      ev.archiviato = true;
+      // Crea nuova occorrenza per il mese prossimo
       const prossima = calcolaDataProssima(extra.data, extra.freq, null, extra.freq_mesi);
       if (prossima) {
-        extra.data = prossima.substring(0,10);
-        ev.stato = 'attivo';
-        ev.fattaIl = null;
-        salvaEventiLS(eventi);
-        renderHome();
-        showToast('Lettura salvata ✓');
-        return;
+        const nuovoExtra = { ...extra, data: prossima.substring(0,10) };
+        delete nuovoExtra.letture; // la cronologia resta sull'archiviato
+        const nuovoEv = {
+          id: uid(),
+          categoria: ev.categoria,
+          titolo: ev.titolo,
+          stato: 'attivo',
+          archiviato: false,
+          fattaIl: null,
+          notifiche: ev.notifiche ? [...ev.notifiche] : [],
+          extra: nuovoExtra
+        };
+        eventi.push(nuovoEv);
       }
-    } else {
-      showToast('Inserisci la lettura attuale nell\'evento prima di chiudere');
+      salvaEventiLS(eventi);
+      renderHome();
+      showToast('Lettura salvata ✓');
       return;
+    } else {
+      const procedi = confirm('Non hai inserito la lettura di questo mese.\n\nPremi OK per archiviare senza lettura,\nAnnulla per aprire l\'evento e inserirla.');
+      if (!procedi) { apriEvento(id); return; }
+      // Procede ad archiviare senza lettura
     }
   }
 
