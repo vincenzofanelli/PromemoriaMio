@@ -6843,16 +6843,17 @@ function renderHome() {
     if (futuri.length) {
       html += `<div class="section-label">Prossimi impegni</div>`;
       futuri.forEach(({ ev, data }) => {
-        const d = new Date(data + 'T12:00');
-        const dataFmt = d.getDate() + ' ' + MM[d.getMonth()] + ' ' + d.getFullYear();
+        const dRaw = data.includes('T') ? data : data + 'T12:00';
+        const d = new Date(dRaw);
+        const dataFmt = isNaN(d) ? '' : d.getDate() + ' ' + MM[d.getMonth()] + ' ' + d.getFullYear();
         const badge = (ev.categoria === 'ricorrenze' && ev.extra && ev.extra.tipo)
           ? ev.extra.tipo : (CAT_LABELS[ev.categoria] || ev.categoria);
         const colore = (CAT_COLORS[ev.categoria] || CAT_COLORS['generico']).bg;
         html += `<div class="event-card" onclick="apriEvento('${ev.id}')">
-          <div style="display:flex;align-items:center;gap:10px">
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
             <span style="background:${colore};color:#fff;border-radius:6px;padding:2px 8px;font-size:0.72rem;font-weight:700;white-space:nowrap">${escHtml(badge)}</span>
-            <span class="event-title" style="flex:1">${escHtml(ev.titolo || '')}</span>
-            <span style="font-size:0.8rem;color:var(--fg-3);white-space:nowrap">${dataFmt}</span>
+            <span class="event-title" style="flex:1;min-width:0">${escHtml(ev.titolo || '')}</span>
+            ${dataFmt ? `<span style="font-size:0.8rem;color:var(--fg-3);white-space:nowrap">${dataFmt}</span>` : ''}
           </div>
         </div>`;
       });
