@@ -6050,7 +6050,7 @@ const CAT_COLORS = {
 
 // Preferenza vista home (lista = default, agenda = vista calendario/agenda)
 let _vistaHome = (() => {
-  try { return localStorage.getItem('promemoriamio_vista_home') || 'lista'; } catch { return 'lista'; }
+  try { return localStorage.getItem('promemoriamio_vista_home') || 'agenda'; } catch { return 'agenda'; }
 })();
 function setVistaHome(v) {
   _vistaHome = v;
@@ -6830,6 +6830,33 @@ function renderHome() {
       <div style="font-weight:700;font-size:1rem;margin-bottom:6px">Nessun impegno</div>
       <div style="font-size:0.85rem">Tocca + per aggiungerne uno</div>
     </div>`;
+  }
+
+  // Vista agenda: lista cronologica futuri (esclusi farmaci) sotto il calendario
+  if (_vistaHome === 'agenda') {
+    const MM = ['Gen','Feb','Mar','Apr','Mag','Giu','Lug','Ago','Set','Ott','Nov','Dic'];
+    const futuri = eventi
+      .filter(ev => ev.stato !== 'fatto' && ev.categoria !== 'farmaci')
+      .map(ev => ({ ev, data: dataEventoEffettiva(ev) || '' }))
+      .filter(x => x.data)
+      .sort((a, b) => a.data.localeCompare(b.data));
+    if (futuri.length) {
+      html += `<div class="section-label">Prossimi impegni</div>`;
+      futuri.forEach(({ ev, data }) => {
+        const d = new Date(data + 'T12:00');
+        const dataFmt = d.getDate() + ' ' + MM[d.getMonth()] + ' ' + d.getFullYear();
+        const badge = (ev.categoria === 'ricorrenze' && ev.extra && ev.extra.tipo)
+          ? ev.extra.tipo : (CAT_LABELS[ev.categoria] || ev.categoria);
+        const colore = (CAT_COLORS[ev.categoria] || CAT_COLORS['generico']).bg;
+        html += `<div class="event-card" onclick="apriEvento('${ev.id}')">
+          <div style="display:flex;align-items:center;gap:10px">
+            <span style="background:${colore};color:#fff;border-radius:6px;padding:2px 8px;font-size:0.72rem;font-weight:700;white-space:nowrap">${escHtml(badge)}</span>
+            <span class="event-title" style="flex:1">${escHtml(ev.titolo || '')}</span>
+            <span style="font-size:0.8rem;color:var(--fg-3);white-space:nowrap">${dataFmt}</span>
+          </div>
+        </div>`;
+      });
+    }
   }
 
   lista.innerHTML = html;
