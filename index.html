@@ -6850,11 +6850,11 @@ function renderHome() {
           ? ev.extra.tipo : (CAT_LABELS[ev.categoria] || ev.categoria);
         const colore = (CAT_COLORS[ev.categoria] || CAT_COLORS['generico']).bg;
         html += `<div class="event-card" onclick="apriEvento('${ev.id}')">
-          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px">
             <span style="background:${colore};color:#fff;border-radius:6px;padding:2px 8px;font-size:0.72rem;font-weight:700;white-space:nowrap">${escHtml(badge)}</span>
-            <span class="event-title" style="flex:1;min-width:0">${escHtml(ev.titolo || '')}</span>
             ${dataFmt ? `<span style="font-size:0.8rem;color:var(--fg-3);white-space:nowrap">${dataFmt}</span>` : ''}
           </div>
+          ${ev.titolo ? `<div class="event-title" style="font-size:0.95rem;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${escHtml(ev.titolo)}</div>` : ''}
         </div>`;
       });
     }
