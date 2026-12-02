@@ -2,7 +2,7 @@
 // Notifiche schedulate con TimestampTrigger (Chrome Android) + fallback setTimeout
 // 100% locale, nessun server
 
-const CACHE_NAME = 'promemoriamio-v119';
+const CACHE_NAME = 'promemoriamio-v120';
 const ASSETS = ['./index.html', './manifest.json'];
 
 // TimestampTrigger rimosso: mostrava tutte le notifiche nel drawer subito.
@@ -177,11 +177,19 @@ self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET') return;
   const url = new URL(e.request.url);
   const isAsset = url.origin === self.location.origin;
+  // index.html: sempre rete, fallback cache — così gli aggiornamenti arrivano subito
+  const isIndex = url.pathname.endsWith('/') || url.pathname.endsWith('index.html');
 
   e.respondWith(
-    isAsset
-      ? caches.match(e.request).then(c => c || fetch(e.request))
-      : fetch(e.request).catch(() => caches.match(e.request))
+    isIndex
+      ? fetch(e.request).then(r => {
+          const clone = r.clone();
+          caches.open(CACHE_NAME).then(c => c.put(e.request, clone));
+          return r;
+        }).catch(() => caches.match(e.request))
+      : isAsset
+        ? caches.match(e.request).then(c => c || fetch(e.request))
+        : fetch(e.request).catch(() => caches.match(e.request))
   );
 });
 
