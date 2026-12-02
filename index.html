@@ -6854,7 +6854,7 @@ function renderHome() {
             <span style="background:${colore};color:#fff;border-radius:6px;padding:2px 8px;font-size:0.72rem;font-weight:700;white-space:nowrap">${escHtml(badge)}</span>
             ${dataFmt ? `<span style="font-size:0.8rem;color:var(--fg-3);white-space:nowrap">${dataFmt}</span>` : ''}
           </div>
-          ${ev.titolo ? `<div class="event-title" style="font-size:0.95rem;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${escHtml(ev.titolo)}</div>` : ''}
+          <div class="event-title" style="font-size:0.95rem;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${escHtml(titoloCarta(ev))}</div>
         </div>`;
       });
     }
