@@ -3714,7 +3714,7 @@ body {
       <svg fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
       Liste
     </button>
-    <span id="lista-dettaglio-title" style="font-size:0.95rem;font-weight:700;color:var(--fg);max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></span>
+    <span id="lista-dettaglio-title" onclick="rinominaLista()" title="Tocca per rinominare" style="font-size:0.95rem;font-weight:700;color:var(--fg);max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer;border-bottom:1.5px dashed var(--accent);padding-bottom:1px"></span>
     <button id="btn-sort-az" onclick="ordinaAlfabetico()" title="Ordina A→Z"
       style="border:1.5px solid var(--border);background:var(--bg-card);color:var(--fg-2);border-radius:8px;padding:5px 10px;font-size:0.75rem;font-weight:700;cursor:pointer;font-family:inherit;white-space:nowrap">A→Z</button>
   </div>
@@ -5607,6 +5607,23 @@ function renderCarrello() {
   }
 }
 
+function rinominaLista() {
+  const ll = leggiListe();
+  const l  = ll.find(x => x.id === listaCorrenteId);
+  if (!l) return;
+  const nuovo = prompt('Rinomina lista:', l.nome);
+  if (nuovo === null) return;          // annullato
+  const nome = nuovo.trim();
+  if (!nome) { showToast('Il nome non può essere vuoto'); return; }
+  if (nome === l.nome) return;
+  l.nome = nome;
+  salvaListe(ll);
+  document.getElementById('lista-dettaglio-title').textContent = nome;
+  // aggiorna anche la card nella schermata liste
+  renderListe && renderListe();
+  showToast('Lista rinominata ✓');
+}
+
 function pulisciLista() {
   if (!confirm('Rimuovere tutti i prezzi e le spunte dalla lista?')) return;
   const ll = leggiListe();
@@ -6161,7 +6178,7 @@ function esportaBackup() {
   const a = document.createElement('a');
   const oggi = new Date().toISOString().slice(0,10);
   a.href = url;
-  a.download = `promemoriamio-backup-${oggi}.json`;
+  a.download = `${oggi}-promemoriamio-backup.json`;
   document.body.appendChild(a);
   a.click();
   document.body.removeChild(a);
@@ -6183,7 +6200,7 @@ async function condividiBackup() {
   payload._backup_ts = Date.now();
   const json = JSON.stringify(payload, null, 2);
   const oggi = new Date().toISOString().slice(0, 10);
-  const nomeFile = `promemoriamio-backup-${oggi}.json`;
+  const nomeFile = `${oggi}-promemoriamio-backup.json`;
 
   // Prova Web Share API con file (Android Chrome)
   if (navigator.canShare) {
