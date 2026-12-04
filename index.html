@@ -6632,7 +6632,12 @@ function renderHome() {
     ).sort((a, b) => {
       const da = dataEventoEffettiva(a) || '';
       const db = dataEventoEffettiva(b) || '';
-      return da.localeCompare(db);
+      const cmp = da.localeCompare(db);
+      if (cmp !== 0) return cmp;
+      // stesso giorno: ordina per primo orario (es. farmaci con extra.orari)
+      const oa = (a.extra && Array.isArray(a.extra.orari) && a.extra.orari.length) ? a.extra.orari.slice().sort()[0] : '';
+      const ob = (b.extra && Array.isArray(b.extra.orari) && b.extra.orari.length) ? b.extra.orari.slice().sort()[0] : '';
+      return oa.localeCompare(ob);
     });
     if (!items.length) continue;
     trovati = true;
@@ -6856,7 +6861,13 @@ function renderHome() {
       .filter(ev => ev.stato !== 'fatto' && ev.categoria !== 'farmaci')
       .map(ev => ({ ev, data: dataEventoEffettiva(ev) || '' }))
       .filter(x => x.data)
-      .sort((a, b) => a.data.localeCompare(b.data));
+      .sort((a, b) => {
+        const cmp = a.data.localeCompare(b.data);
+        if (cmp !== 0) return cmp;
+        const oa = (a.ev.extra && a.ev.extra.data && a.ev.extra.data.includes('T')) ? a.ev.extra.data.split('T')[1] : '';
+        const ob = (b.ev.extra && b.ev.extra.data && b.ev.extra.data.includes('T')) ? b.ev.extra.data.split('T')[1] : '';
+        return oa.localeCompare(ob);
+      });
     if (futuri.length) {
       html += `<div class="section-label">Prossimi impegni</div>`;
       futuri.forEach(({ ev, data }) => {
