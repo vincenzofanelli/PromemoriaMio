@@ -6337,7 +6337,15 @@ function renderPannelloGiornata() {
     }).sort((a, b) => {
       const da = parseDataLocale((dataEventoEffettiva(a) || '').split('T')[0]);
       const db = parseDataLocale((dataEventoEffettiva(b) || '').split('T')[0]);
-      return da - db;
+      const cmp = da - db;
+      if (cmp !== 0) return cmp;
+      // stesso giorno: ordina per primo orario (farmaci con extra.orari, o data con T)
+      const extraA = a.extra || {}, extraB = b.extra || {};
+      const oa = (Array.isArray(extraA.orari) && extraA.orari.length) ? extraA.orari.slice().sort()[0]
+               : ((extraA.data || '').includes('T') ? (extraA.data.split('T')[1] || '').slice(0,5) : '');
+      const ob = (Array.isArray(extraB.orari) && extraB.orari.length) ? extraB.orari.slice().sort()[0]
+               : ((extraB.data || '').includes('T') ? (extraB.data.split('T')[1] || '').slice(0,5) : '');
+      return oa.localeCompare(ob);
     });
   }
 
